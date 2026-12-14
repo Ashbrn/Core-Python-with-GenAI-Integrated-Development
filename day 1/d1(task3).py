@@ -1,11 +1,11 @@
 ﻿# Task 2: authorize an administrator before choosing the application.
-account_name = input('Enter a login name:')
-if account_name == 'root' or account_name == 'admin':
-    port_number = input('Enter a port number:')
-    if int(port_number) > 5000 and int(port_number) < 6000:
-        application_name = 'CRM'
+username=input("Enter username: ")
+if(username=="root" or "admin"):
+    port=int(input("Enter port number: "))
+    if port >5001 and port < 5999:
+        app="CRM"
     else:
-        application_name = 'demoApp'
-    print(f'App name is:{application_name} running port number:{port_number}')
+        app="demoapp"
+    print(f'App name is : {app} running on port : {port}')
 else:
-    print('Sorry your not admin')
+    print("you are not admin if username is not root or admin")
