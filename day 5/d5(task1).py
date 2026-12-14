@@ -1,32 +1,44 @@
 # Task 1: load employee rows into SQLite, filter by department, and write matches.
 import sqlite3
 
-connection = sqlite3.connect('task_employee_records.db')
-cursor = connection.cursor()
-cursor.execute(
-    'create table task_employees '
-    '(employee_id INT, employee_name TEXT, department TEXT, city TEXT, salary INT)'
-)
+conn = sqlite3.connect('employee.db')
+c = conn.cursor()
 
-with open('employee_records.csv', 'r') as input_file:
-    for row_text in input_file:
-        employee_id, employee_name, department, city, salary = row_text.split(',')
-        cursor.execute(
-            'insert into task_employees '
-            '(employee_id, employee_name, department, city, salary) values (?, ?, ?, ?, ?)',
-            (employee_id, employee_name, department, city, salary),
-        )
+c.execute('''CREATE TABLE IF NOT EXISTS employee (empID INTEGER PRIMARY KEY,empName TEXT,empDepartment TEXT,empPlace TEXT,empCost INTEGER)''')
+conn.commit()
 
-selected_department = input('Enter a search dept:')
-cursor.execute(
-    'select * from task_employees where department = ?',
-    (selected_department,),
-)
-for employee_record in cursor:
-    print(employee_record)
-    employee_id, employee_name, department, city, salary = employee_record
-    with open('task_department_report.log', 'a') as report_file:
-        report_file.write(f'{employee_name}:{department}:{city}\n')
+with open("emp.csv", "r") as f:
+    next(f)   
 
-connection.commit()
-connection.close()
+    for line in f:
+        line = line.strip()
+        if line:
+            eID, eName, eDept, ePlace, eCost = line.split(",")
+
+            eID = int(eID)
+            eCost = int(eCost)
+
+            c.execute(
+                "INSERT INTO employee VALUES (?, ?, ?, ?, ?)",
+                (eID, eName, eDept, ePlace, eCost)
+            )
+
+conn.commit()
+print("CSV data inserted into DB.")
+
+empd = input("Enter the employee department: ")
+
+c.execute("SELECT * FROM employee WHERE empDepartment=?", (empd,))
+rows = c.fetchall()
+
+for row in rows:
+    print(row)
+
+with open("r1.log", "a") as log:
+    for r in rows:
+        empID, empName, empDept, empPlace, empCost = r
+        log.write(f"{empName}:{empDept}:{empPlace}:{empCost}\n")
+
+print("Matching records written to r1.log")
+
+conn.close()
